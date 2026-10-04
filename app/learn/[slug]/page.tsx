@@ -1,0 +1,10 @@
+import Link from 'next/link';
+import Image from 'next/image';
+import { notFound } from 'next/navigation';
+import { ArrowRight, BookOpen, ShieldCheck } from 'lucide-react';
+import { getContent } from '@/lib/queries';
+import { quizzes } from '@/lib/data';
+import { Quiz } from '@/components/quiz';
+import { SampleNotice, TextLink } from '@/components/ui';
+const imgs:Record<string,string>={'solar-energy':'solar','energy-saving':'saving','global-goals':'goals','wind-energy':'wind','biogas':'biogas'};
+export default async function LearnDetail({params}:{params:Promise<{slug:string}>}){const {slug}=await params;const entry=(await getContent('learn')).find(x=>x.slug===slug);if(!entry)notFound();return <div className="container page"><Link href="/learn" className="text-link">← All lessons</Link><div className="detail-header" style={{marginTop:30}}><span className="eyebrow"><BookOpen size={16}/>{entry.topic}</span><h1>{entry.title}</h1><p className="form-intro">{entry.summary}</p></div><div className="detail-layout"><article><Image src={entry.diagram_path||`/images/learning-${imgs[entry.slug]??'solar'}.svg`} alt={`Diagram explaining ${entry.topic.toLowerCase()}`} width={800} height={416} className="detail-image"/><div className="prose" style={{marginTop:27}}>{entry.body.split('\n\n').map((paragraph,i)=><p key={i}>{paragraph}</p>)}</div>{(entry.quiz||quizzes[entry.slug])&&<Quiz quiz={(entry.quiz||quizzes[entry.slug])!}/>}<div className="review-note" style={{marginTop:24}}><ShieldCheck size={20}/><p><strong>Try this.</strong> Explore SSS activities related to what you learned. Start with a safe, adult-supervised idea for your unit. <Link href={`/tasks?sdg=${slug==='global-goals'?13:7}`} className="text-link">See related SSS tasks <ArrowRight size={15}/></Link></p></div>{entry.is_placeholder&&<SampleNotice/>}</article><aside className="side-card"><h3>Keep exploring</h3><p>Learning is better when we share it. Browse activities or ask the community a question.</p><TextLink href="/tasks">See SSS tasks</TextLink><br/><br/><TextLink href="/community">Community Q&A</TextLink></aside></div></div>}
